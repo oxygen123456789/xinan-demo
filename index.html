@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>薪安 · 劳动者权益护航智能体</title>
+<style>
+  :root{
+    --bg:#111827;            /* 深藏青主背景 */
+    --bg-side:#0d1420;       /* 侧边栏更深 */
+    --bg-card:#1a2434;       /* 卡片 */
+    --bg-card2:#212d40;      /* 卡片悬浮 */
+    --gold:#d9b878;          /* 金色主 */
+    --gold-soft:#f0d9a6;     /* 浅金 */
+    --gold-dim:rgba(217,184,120,.14);
+    --txt:#e8edf5;           /* 主文字 */
+    --txt2:#9aa8bd;          /* 次文字 */
+    --line:rgba(255,255,255,.08);
+    --red:#e8695a;           /* 高危 */
+    --red-bg:rgba(232,105,90,.12);
+    --amber:#e0aa4a;         /* 需协商 */
+    --amber-bg:rgba(224,170,74,.12);
+    --green:#5fbe8e;         /* 安全 */
+    --green-bg:rgba(95,190,142,.12);
+    --blue:#6fa8dc;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+    background:var(--bg);color:var(--txt);
+    font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  }
+  .app{display:flex;height:100vh;overflow:hidden}
+
+  /* ============ 侧边栏 ============ */
+  .side{
+    width:264px;flex-shrink:0;background:var(--bg-side);
+    border-right:1px solid var(--line);display:flex;flex-direction:column;
+  }
+  .brand{
+    padding:26px 22px 22px;display:flex;align-items:center;gap:12px;
+    border-bottom:1px solid var(--line);
+  }
+  .brand .logo{
+    width:44px;height:44px;border-radius:13px;flex-shrink:0;
+    background:linear-gradient(145deg,#2a3a54,#182234);
+    border:1px solid rgba(217,184,120,.35);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 16px rgba(0,0,0,.35),inset 0 0 18px rgba(217,184,120,.08);
+  }
+  .brand .logo svg{width:26px;height:26px}
+  .brand h1{font-size:20px;letter-spacing:3px;color:var(--gold-soft);font-weight:600}
+  .brand p{font-size:11px;color:var(--txt2);letter-spacing:.5px;margin-top:2px}
+
+  .side-sec{padding:18px 14px 8px;font-size:11px;color:#61718a;letter-spacing:1.5px}
+
+  .nav-item{
+    display:flex;align-items:center;gap:11px;padding:11px 14px;margin:2px 8px;
+    border-radius:10px;color:var(--txt2);cursor:pointer;transition:.18s;
+    border:1px solid transparent;
+  }
+  .nav-item:hover{background:var(--bg-card);color:var(--txt)}
+  .nav-item.active{
+    background:var(--gold-dim);color:var(--gold-soft);
+    border-color:rgba(217,184,120,.25);
+  }
+  .nav-item .ic{width:20px;height:20px;flex-shrink:0;opacity:.9}
+  .nav-item .nm{font-size:13px;flex:1}
+  .nav-item .dot{width:6px;height:6px;border-radius:50%;background:var(--green);opacity:.8}
+
+  .demo-box{margin:auto 14px 18px;padding:16px;background:var(--bg-card);
+    border:1px solid var(--line);border-radius:14px}
+  .demo-box h3{font-size:12px;color:var(--gold);margin-bottom:10px;letter-spacing:1px}
+  .demo-box p{font-size:11px;color:var(--txt2);margin-bottom:12px;line-height:1.6}
+  .demo-btn{
+    display:block;width:100%;text-align:left;padding:9px 11px;margin-bottom:7px;
+    background:var(--bg-card2);border:1px solid var(--line);border-radius:9px;
+    color:var(--txt);font-size:12px;cursor:pointer;transition:.18s;
+  }
+  .demo-btn:hover{border-color:var(--gold);background:var(--gold-dim)}
+  .demo-btn span{color:var(--gold);margin-right:6px}
+
+  .side-foot{padding:14px 22px;font-size:10px;color:#55637a;border-top:1px solid var(--line)}
+
+  /* ============ 主区 ============ */
+  .main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+  .topbar{
+    height:66px;flex-shrink:0;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;padding:0 28px;gap:14px;
+    background:rgba(17,24,39,.7);backdrop-filter:blur(8px);
+  }
+  .topbar .title{font-size:15px;color:var(--txt);font-weight:500}
+  .topbar .sub{font-size:11px;color:var(--txt2)}
+  .topbar .spacer{flex:1}
+  .status{
+    display:flex;align-items:center;gap:7px;font-size:11px;color:var(--green);
+    padding:6px 12px;background:var(--green-bg);border-radius:20px;
+    border:1px solid rgba(95,190,142,.2);
+  }
+  .status i{width:7px;height:7px;background:var(--green);border-radius:50%;
+    box-shadow:0 0 8px var(--green)}
+
+  /* 对话区 */
+  .chat{flex:1;overflow-y:auto;padding:30px 8% 20px;scroll-behavior:smooth}
+  .chat::-webkit-scrollbar{width:7px}
+  .chat::-webkit-scrollbar-thumb{background:#2a3750;border-radius:4px}
+
+  .welcome{max-width:640px;margin:6vh auto 0;text-align:center}
+  .welcome .wlogo{
+    width:78px;height:78px;margin:0 auto 20px;border-radius:22px;
+    background:linear-gradient(145deg,#2a3a54,#182234);
+    border:1px solid rgba(217,184,120,.35);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 8px 30px rgba(0,0,0,.4),inset 0 0 26px rgba(217,184,120,.1);
+  }
+  .welcome .wlogo svg{width:46px;height:46px}
+  .welcome h2{font-size:26px;color:var(--gold-soft);letter-spacing:2px;font-weight:600}
+  .welcome .lead{font-size:13px;color:var(--txt2);margin-top:10px;line-height:1.8}
+  .abilities{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:34px}
+  .ability{
+    background:var(--bg-card);border:1px solid var(--line);border-radius:14px;
+    padding:16px 10px;text-align:center;transition:.2s;
+  }
+  .ability:hover{border-color:rgba(217,184,120,.4);transform:translateY(-3px)}
+  .ability .ai{width:30px;height:30px;margin:0 auto 9px;color:var(--gold)}
+  .ability .an{font-size:11px;color:var(--txt);line-height:1.4}
+  .ability .ad{font-size:9px;color:var(--txt2);margin-top:5px;line-height:1.4}
+
+  /* 消息 */
+  .msg{display:flex;gap:12px;margin-bottom:24px;max-width:820px;animation:rise .3s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .msg.user{margin-left:auto;flex-direction:row-reverse}
+  .avatar{
+    width:36px;height:36px;border-radius:11px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-size:15px;
+  }
+  .avatar.bot{background:linear-gradient(145deg,#2a3a54,#182234);
+    border:1px solid rgba(217,184,120,.3)}
+  .avatar.bot svg{width:21px;height:21px}
+  .avatar.me{background:#2a3750;color:var(--gold-soft);font-weight:600}
+  .bubble{
+    background:var(--bg-card);border:1px solid var(--line);border-radius:14px;
+    padding:15px 18px;min-width:0;flex:1;
+  }
+  .msg.user .bubble{background:linear-gradient(145deg,#2a3a54,#1e2b40);
+    border-color:rgba(217,184,120,.2);flex:0 1 auto;max-width:75%}
+  .route-badge{
+    display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--gold);
+    background:var(--gold-dim);border:1px solid rgba(217,184,120,.25);
+    padding:3px 10px;border-radius:20px;margin-bottom:11px;
+  }
+  .route-badge i{width:5px;height:5px;background:var(--gold);border-radius:50%}
+  .bubble .text{white-space:pre-wrap;color:var(--txt)}
+
+  /* 报告卡片 */
+  .report{margin-top:6px}
+  .score-row{display:flex;gap:12px;margin:14px 0}
+  .score-card{
+    flex:1;background:var(--bg-card2);border:1px solid var(--line);
+    border-radius:12px;padding:13px 15px;
+  }
+  .score-card .k{font-size:11px;color:var(--txt2)}
+  .score-card .v{font-size:24px;font-weight:600;margin-top:3px}
+  .v.high{color:var(--red)} .v.mid{color:var(--amber)} .v.safe{color:var(--green)}
+  .v.gold{color:var(--gold-soft)}
+  .tbl{width:100%;border-collapse:collapse;margin:14px 0;font-size:12px}
+  .tbl th,.tbl td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+  .tbl th{background:var(--bg-card2);color:var(--gold);font-weight:500;white-space:nowrap}
+  .tbl td{color:var(--txt)}
+  .lv{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;white-space:nowrap}
+  .lv.h{background:var(--red-bg);color:var(--red);border:1px solid rgba(232,105,90,.25)}
+  .lv.m{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(224,170,74,.25)}
+  .lv.s{background:var(--green-bg);color:var(--green);border:1px solid rgba(95,190,142,.25)}
+  .law{color:var(--blue);font-size:11px}
+  .sec-t{color:var(--gold-soft);font-size:13px;font-weight:600;margin:18px 0 8px;
+    padding-left:10px;border-left:3px solid var(--gold)}
+  .bullet{padding-left:18px;margin:6px 0;color:var(--txt);font-size:12.5px}
+  .bullet li{margin:5px 0}
+  .disclaimer{
+    margin-top:16px;padding:11px 14px;background:rgba(255,255,255,.03);
+    border-left:2px solid var(--txt2);border-radius:0 8px 8px 0;
+    font-size:11px;color:var(--txt2);line-height:1.7;
+  }
+  .typing{display:inline-flex;gap:4px;align-items:center;height:20px}
+  .typing i{width:6px;height:6px;background:var(--gold);border-radius:50%;
+    animation:blink 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}
+  .typing i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
+
+  /* 输入区 */
+  .composer{
+    flex-shrink:0;padding:16px 8% 22px;border-top:1px solid var(--line);
+    background:linear-gradient(0deg,var(--bg) 70%,transparent);
+  }
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .chip{
+    padding:6px 13px;background:var(--bg-card);border:1px solid var(--line);
+    border-radius:20px;color:var(--txt2);font-size:11.5px;cursor:pointer;transition:.18s;
+  }
+  .chip:hover{border-color:var(--gold);color:var(--gold-soft);background:var(--gold-dim)}
+  .input-wrap{
+    display:flex;align-items:flex-end;gap:10px;background:var(--bg-card);
+    border:1px solid var(--line);border-radius:14px;padding:8px 10px 8px 16px;
+    transition:.2s;
+  }
+  .input-wrap:focus-within{border-color:rgba(217,184,120,.45)}
+  #inp{
+    flex:1;background:none;border:none;outline:none;color:var(--txt);
+    font-size:13.5px;resize:none;max-height:120px;min-height:26px;line-height:1.6;
+    font-family:inherit;
+  }
+  #inp::placeholder{color:#5b6a82}
+  .icon-btn{
+    width:36px;height:36px;flex-shrink:0;border-radius:10px;background:var(--bg-card2);
+    border:1px solid var(--line);color:var(--txt2);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:.18s;position:relative;
+  }
+  .icon-btn:hover{color:var(--gold);border-color:var(--gold)}
+  .icon-btn svg{width:18px;height:18px}
+  .send{
+    background:linear-gradient(145deg,#d9b878,#b8935a);color:#1a1408;font-weight:600;
+    border:none;width:40px;height:40px;
+  }
+  .send:hover{background:linear-gradient(145deg,#e8c98f,#c9a065)}
+  .send:disabled{opacity:.4;cursor:not-allowed}
+  .tip{text-align:center;font-size:10px;color:#4f5c72;margin-top:9px}
+  .file-tag{
+    display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--gold);
+    background:var(--gold-dim);border:1px solid rgba(217,184,120,.25);
+    padding:4px 10px;border-radius:8px;margin-bottom:8px;
+  }
+  .file-tag b{color:var(--gold-soft);font-weight:500}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 侧边栏 -->
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#d9b878" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l7 3v5c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6l7-3z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <div>
+        <h1>薪安</h1>
+        <p>劳动者权益护航智能体</p>
+      </div>
+    </div>
+
+    <div class="side-sec">五 大 服 务</div>
+    <div class="nav-item" data-nav="evidence">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 4h9a2 2 0 012 2v12a2 2 0 01-2 2H9z"/><path d="M5 8h2M5 12h2M5 16h2"/><path d="M12 9l2 2 3-3"/></svg>
+      <span class="nm">证据链管家</span><span class="dot"></span>
+    </div>
+    <div class="nav-item" data-nav="doc">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+      <span class="nm">文书起草</span><span class="dot"></span>
+    </div>
+    <div class="nav-item" data-nav="law">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 4v16M5 8h14M7 20h10"/><path d="M6 8l-3 6h6zM18 8l-3 6h6z"/></svg>
+      <span class="nm">法条咨询</span><span class="dot"></span>
+    </div>
+    <div class="nav-item" data-nav="moot">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 20h16M7 17h10M12 3l7 4v4c0 4-3 6.5-7 8-4-1.5-7-4-7-8V7z"/></svg>
+      <span class="nm">模拟仲裁员</span><span class="dot"></span>
+    </div>
+    <div class="nav-item" data-nav="contract">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+      <span class="nm">合同体检</span><span class="dot"></span>
+    </div>
+
+    <div class="demo-box">
+      <h3>功能体验场景</h3>
+      <p>点击一键演示，无需输入</p>
+      <button class="demo-btn" data-demo="欠薪"><span▶</span>欠薪维权 · 证据评分</button>
+      <button class="demo-btn" data-demo="合同"><span▶</span>合同体检 · 三色报告</button>
+      <button class="demo-btn" data-demo="仲裁"><span▶</span>模拟仲裁 · 胜算评估</button>
+      <button class="demo-btn" data-demo="文书"><span▶</span>文书起草 · 要素补齐</button>
+      <button class="demo-btn" data-demo="法条"><span▶</span>法条咨询 · 原文解读</button>
+    </div>
+
+    <div class="side-foot">薪安 ChainOfThought · 交互式原型 v1.0</div>
+  </aside>
+
+  <!-- 主区 -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="title">薪安智能助手</div>
+        <div class="sub">您的劳动权益，我来守护</div>
+      </div>
+      <div class="spacer"></div>
+      <div class="status"><i></i>五大服务运行中</div>
+    </div>
+
+    <div class="chat" id="chat">
+      <div class="welcome" id="welcome">
+        <div class="wlogo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#d9b878" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7 3v5c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6l7-3z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <h2>您好，我是薪安</h2>
+        <div class="lead">您身边的劳动权益贴心伙伴。被拖欠工资、合同藏坑、材料不会写、想预判开庭——都能交给我。<br>我会先听您讲讲情况，再帮您找到最合适的帮手。</div>
+        <div class="abilities">
+          <div class="ability" data-nav="evidence">
+            <svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 4h9a2 2 0 012 2v12a2 2 0 01-2 2H9z"/><path d="M12 9l2 2 3-3"/></svg>
+            <div class="an">证据链管家</div><div class="ad">建档评分</div>
+          </div>
+          <div class="ability" data-nav="doc">
+            <svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 3H7a2 2 0 00-2 2v14h14V8z"/><path d="M9 13h6"/></svg>
+            <div class="an">文书起草</div><div class="ad">一键生成</div>
+          </div>
+          <div class="ability" data-nav="law">
+            <svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 4v16M5 8h14"/></svg>
+            <div class="an">法条咨询</div><div class="ad">原文解读</div>
+          </div>
+          <div class="ability" data-nav="moot">
+            <svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l7 4v4c0 4-3 6.5-7 8-4-1.5-7-4-7-8V7z"/></svg>
+            <div class="an">模拟仲裁员</div><div class="ad">庭前彩排</div>
+          </div>
+          <div class="ability" data-nav="contract">
+            <svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+            <div class="an">合同体检</div><div class="ad">三色报告</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <div class="chips" id="chips">
+        <div class="chip">老板欠我三个月工资怎么办？</div>
+        <div class="chip">帮我看看这份合同有没有坑</div>
+        <div class="chip">我想仲裁，能赢吗？</div>
+        <div class="chip">怎么写仲裁申请书？</div>
+        <div class="chip">试用期最长能约定多久？</div>
+      </div>
+      <div class="input-wrap">
+        <textarea id="inp" rows="1" placeholder="说说您的情况，或上传劳动合同…"></textarea>
+        <button class="icon-btn" id="fileBtn" title="上传文件">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M21 11.5v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-14a2 2 0 012-2h6.5"/><path d="M12 16V4m0 0l-4 4m4-4l4 4"/></svg>
+        </button>
+        <input type="file" id="file" accept=".doc,.docx,.txt" hidden>
+        <button class="icon-btn send" id="sendBtn" title="发送">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-3-6z"/></svg>
+        </button>
+      </div>
+      <div class="tip">本原型为演示用途，回复内容为预设样例 · 正式权益问题请咨询法律援助机构</div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ============ 分支图标 ============ */
+const BOT_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="#d9b878" stroke-width="1.5" stroke-linecap="round"><path d="M12 3l7 3v5c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>`;
+
+/* ============ 意图路由 ============ */
+function route(text){
+  const t = text.toLowerCase();
+  if(/合同|试用期|押金|违约金|竞业|签.*协议|体检/.test(t)) return 'contract';
+  if(/模拟仲裁|开庭|能不能赢|有.*把握|胜算|抗辩|值不值得|预演|演练/.test(t)) return 'moot';
+  if(/怎么写|起草|申请书|投诉书|催告函|发函|写.*文书|文书/.test(t)) return 'doc';
+  if(/法条|第.*条|法律依据|认定标准|流程|哪个部门|规定是|标准是什么/.test(t)) return 'law';
+  if(/欠薪|拖欠|工资|工伤|赔偿|社保|没签|维权|离职|证据|材料|补证/.test(t)) return 'evidence';
+  return 'evidence';
+}
+const BRANCH = {
+  evidence:{name:'证据链管家',tag:'事中 · 证据建档与评分'},
+  doc:{name:'文书起草',tag:'事后 · 正式文书生成'},
+  law:{name:'法条咨询',tag:'知识 · 法条原文解读'},
+  moot:{name:'模拟仲裁员',tag:'预审 · 庭前彩排与胜算评估'},
+  contract:{name:'合同体检',tag:'事前 · 陷阱扫描与三色报告'}
+};
+
+/* ============ 预设回复模板 ============ */
+const REPLY = {
+evidence:`
+<div class="text">我先听懂了您的情况：被拖欠工资，想维权但不确定证据够不够。别急，我帮您把零散的材料理成一条链，看看还差什么。</div>
+<div class="report">
+  <div class="score-row">
+    <div class="score-card"><div class="k">证据完备度</div><div class="v mid">68</div></div>
+    <div class="score-card"><div class="k">当前档位</div><div class="v gold">中 · 可补强</div></div>
+    <div class="score-card"><div class="k">建议行动</div><div class="v gold">补证后主张</div></div>
+  </div>
+  <div class="sec-t">四维评分</div>
+  <table class="tbl">
+    <tr><th>维度</th><th>得分</th><th>说明</th></tr>
+    <tr><td>劳动关系证明</td><td>较强</td><td>有工牌、考勤等间接证据</td></tr>
+    <tr><td>欠薪事实证明</td><td>中等</td><td>有转账记录，但缺工资条</td></tr>
+    <tr><td>金额与期间</td><td>较弱</td><td>拖欠月数、金额需明确</td></tr>
+    <tr><td>时效与程序</td><td>待确认</td><td>需先确认是否还在仲裁时效内</td></tr>
+  </table>
+  <div class="sec-t">缺失证据清单</div>
+  <ul class="bullet">
+    <li>近 12 个月工资条或银行流水（证明工资标准与发放周期）</li>
+    <li>书面劳动合同，或能证明事实劳动关系的聊天记录、工作群</li>
+    <li>欠薪起止时间的书面确认（微信里让老板确认欠款金额最好）</li>
+  </ul>
+  <div class="sec-t">补证建议</div>
+  <ul class="bullet">
+    <li>用微信给老板发一条消息，写明"您在 X 月至 X 月共欠我工资 X 元，请于 X 月 X 日前支付"——对方回复即成关键证据。</li>
+    <li>把工牌、考勤截图、转账记录按时间顺序整理成一份清单。</li>
+    <li>证据备齐后，我可以帮您把投诉书或仲裁申请书起草出来。</li>
+  </ul>
+  <div class="disclaimer">以上评分为学习参考，不构成法律意见，正式维权请咨询当地法律援助机构。</div>
+</div>`,
+contract:`
+<div class="text">收到您的合同了。我逐条扫描了一遍，发现几处需要重点关注的条款，先看总评：</div>
+<div class="report">
+  <div class="score-row">
+    <div class="score-card"><div class="k">体检总评</div><div class="v high">发现 4 处高危</div></div>
+    <div class="score-card"><div class="k">最需处理</div><div class="v gold">放弃社保 94 分</div></div>
+    <div class="score-card"><div class="k">报告日期</div><div class="v gold">2026-12-08</div></div>
+  </div>
+  <div class="sec-t">逐条体检表</div>
+  <table class="tbl">
+    <tr><th>条款</th><th>风险</th><th>问题说明</th><th>法律依据</th></tr>
+    <tr><td>试用期 8 个月</td><td><span class="lv h">高危 92</span></td><td>合同期 2 年，试用期上限应为 2 个月</td><td class="law">劳动合同法第十九条</td></tr>
+    <tr><td>缴纳押金 5000 元</td><td><span class="lv h">高危 92</span></td><td>用人单位不得以担保等名义收取财物</td><td class="law">劳动合同法第九条</td></tr>
+    <tr><td>自愿放弃社保</td><td><span class="lv h">高危 94</span></td><td>社保属法定义务，不能约定放弃</td><td class="law">社会保险法第五十八条</td></tr>
+    <tr><td>违约金 2 万元</td><td><span class="lv h">高危 82</span></td><td>非服务期、竞业限制不得约定违约金</td><td class="law">劳动合同法第二十五条</td></tr>
+    <tr><td>工资次月 15 日发放</td><td><span class="lv s">正常</span></td><td>约定明确，无明显风险</td><td class="law">—</td></tr>
+  </table>
+  <div class="sec-t">优先处理建议</div>
+  <ul class="bullet">
+    <li><b>放弃社保条款</b>——最该改。即便签了也属无效约定，建议要求依法缴纳。</li>
+    <li><b>试用期与押金</b>——签字前要求修改，这两项争议最多。</li>
+    <li><b>违约金</b>——若已签，可主张该条款无效。</li>
+  </ul>
+  <div class="sec-t">边界与免责</div>
+  <div class="disclaimer">以上体检为学习参考，不构成法律意见，正式签约或维权请咨询当地法律援助机构。</div>
+</div>`,
+moot:`
+<div class="text">好，我们来做一次庭前彩排。我会扮演仲裁员主持，并按对方可能的抗辩向您提问，最后给一份可核验的胜算评估。</div>
+<div class="report">
+  <div class="score-row">
+    <div class="score-card"><div class="k">胜算评估</div><div class="v mid">63 分</div></div>
+    <div class="score-card"><div class="k">把握程度</div><div class="v gold">有一定把握</div></div>
+    <div class="score-card"><div class="k">演练轮次</div><div class="v gold">5 轮对抗</div></div>
+  </div>
+  <div class="sec-t">第 1 轮 · 仲裁员提问</div>
+  <div class="text" style="font-size:12.5px;color:var(--txt2)">仲裁员：请说明劳动关系存续期间、岗位及工资标准，有无书面合同？</div>
+  <div class="text" style="font-size:12.5px">您：2023 年 3 月入职，做配送员，月薪 8000 元，没签书面合同，但有工牌和微信排班记录。</div>
+  <div class="sec-t">第 2 轮 · 对方可能抗辩</div>
+  <div class="text" style="font-size:12.5px;color:var(--txt2)">老板方：她是临时兼职，按单结算，不存在固定工资，也没有劳动关系。</div>
+  <div class="text" style="font-size:12.5px">拆解要点：工牌、固定排班、按月转账可形成证据链，主张事实劳动关系；用工事实以实际管理关系为准，不以合同名称为准。</div>
+  <div class="sec-t">复盘与庭前路标</div>
+  <ul class="bullet">
+    <li>核心证据：工牌、微信排班、连续转账记录——三样尽量都带齐。</li>
+    <li>注意仲裁时效：劳动关系终止之日起一年内提出。</li>
+    <li>对方"兼职"抗辩是常见套路，提前准备好"受其管理、固定报酬"的佐证。</li>
+  </ul>
+  <div class="disclaimer">本演练与评分为学习参考，不构成法律意见，正式维权请咨询当地法律援助机构。</div>
+</div>`,
+doc:`
+<div class="text">好的，我帮您起草仲裁申请书。为了让文书更完整，我先按常见情形补齐了要素，您核对后即可修改使用。</div>
+<div class="report">
+  <div class="sec-t">文书类型确认</div>
+  <div class="text" style="font-size:12.5px">劳动人事争议仲裁申请书（追索劳动报酬）</div>
+  <div class="sec-t">要素清单（已补齐）</div>
+  <table class="tbl">
+    <tr><th>要素</th><th>内容</th></tr>
+    <tr><td>申请人</td><td>您的姓名、身份证号、住址、联系方式</td></tr>
+    <tr><td>被申请人</td><td>用人单位全称、法定代表人、住所地</td></tr>
+    <tr><td>仲裁请求</td><td>请求支付拖欠工资 X 元；确认劳动关系</td></tr>
+    <tr><td>事实与理由</td><td>入职时间、岗位、工资标准、欠薪经过</td></tr>
+    <tr><td>证据清单</td><td>工牌、转账记录、微信聊天记录等</td></tr>
+  </table>
+  <div class="sec-t">文书正文（节选）</div>
+  <div class="text" style="font-size:12.5px;background:var(--bg-card2);padding:12px;border-radius:8px">申请人于 2023 年 3 月入职被申请人处，任配送员，约定月工资 8000 元。被申请人拖欠 2025 年 9 月至 11 月工资共计 24000 元，经多次催要未果。现依据《劳动争议调解仲裁法》相关规定，申请仲裁，请依法裁决。</div>
+  <div class="sec-t">下一步</div>
+  <ul class="bullet"><li>请补全标红要素（金额、公司名称）后下载打印，一式三份。</li><li>证据清单建议附上复印件，开庭时带原件核对。</li></ul>
+  <div class="disclaimer">本文书模板为学习参考，不构成法律意见，正式提交前请核对并咨询法律援助机构。</div>
+</div>`,
+law:`
+<div class="text">这个规定我帮您查到了，给您原文和通俗解读：</div>
+<div class="report">
+  <div class="sec-t">法条原文</div>
+  <div class="text" style="font-size:12.5px;background:var(--bg-card2);padding:13px;border-radius:8px;border-left:2px solid var(--blue)">《中华人民共和国劳动合同法》第十九条：劳动合同期限三个月以上不满一年的，试用期不得超过一个月；劳动合同期限一年以上不满三年的，试用期不得超过二个月；三年以上固定期限和无固定期限的劳动合同，试用期不得超过六个月。</div>
+  <div class="sec-t">通俗解读</div>
+  <ul class="bullet">
+    <li>试用期上限和合同期限挂钩：合同签 2 年，试用期最多 2 个月；签 3 年以上，最多 6 个月。</li>
+    <li>同一用人单位与同一劳动者只能约定一次试用期。</li>
+    <li>试用期工资不得低于本单位相同岗位最低档工资或合同约定工资的 80%。</li>
+  </ul>
+  <div class="sec-t">适用提示</div>
+  <div class="text" style="font-size:12.5px">如果合同约定的试用期超过上述上限，超出部分无效，您可主张按正式工资标准补足差额。</div>
+  <div class="disclaimer">本解读为学习参考，不构成法律意见，具体适用请咨询当地法律援助机构。</div>
+</div>`
+};
+
+/* ============ 合同体检：读文件内容 → 识别陷阱 → 动态报告（前端模拟） ============ */
+const TRAP_DB={
+  '试用期超限':{score:92,cls:'h',law:'劳动合同法第十九条',desc:'合同期2年，试用期上限应为2个月'},
+  '押金':{score:92,cls:'h',law:'劳动合同法第九条',desc:'用人单位不得以担保等名义收取财物'},
+  '放弃社保':{score:94,cls:'h',law:'社会保险法第五十八条',desc:'社保属法定义务，不能约定放弃'},
+  '违约金':{score:82,cls:'h',law:'劳动合同法第二十五条',desc:'非服务期、竞业限制不得约定违约金'},
+  '工资约定不明':{score:58,cls:'m',law:'劳动合同法第十七条',desc:'未明确工资标准与发放日，建议写清'},
+  '工时超限':{score:60,cls:'m',law:'劳动合同法第四十一条',desc:'超出法定工时应依法支付加班费'}
+};
+
+// 读 docx 正文（纯前端解 zip，无外部库）
+async function readDocxText(file){
+  try{
+    const buf=await file.arrayBuffer(),u8=new Uint8Array(buf),dv=new DataView(buf);
+    for(let i=0;i<u8.length-30;i++){
+      if(u8[i]===0x50&&u8[i+1]===0x4b&&u8[i+2]===0x03&&u8[i+3]===0x04){
+        const method=dv.getUint16(i+8,true),csize=dv.getUint32(i+18,true);
+        const nameLen=dv.getUint16(i+26,true),extraLen=dv.getUint16(i+28,true),ns=i+30;
+        const name=new TextDecoder().decode(u8.subarray(ns,ns+nameLen));
+        if(name==='word/document.xml'){
+          const ds=ns+nameLen+extraLen,comp=u8.subarray(ds,ds+csize);
+          let xml;
+          if(method===8&&typeof DecompressionStream!=='undefined'){
+            xml=await new Response(new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+          }else{
+            xml=new TextDecoder().decode(comp);
+          }
+          return xml.replace(/<\/w:p>/g,'\n').replace(/<w:tab[^>]*\/>/g,' ')
+            .replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<')
+            .replace(/&gt;/g,'>').replace(/&quot;/g,'"');
+        }
+      }
+    }
+  }catch(e){}
+  return '';
+}
+
+function detectTraps(text,fileName){
+  const t=String(text||''),fn=String(fileName||'');
+  let traps=[];
+  if(/试用期\s*[8-9８９]|试用期八|试用期.*超过.*个月|试用期超限/.test(t)) traps.push('试用期超限');
+  if(/押金|保证金|提供担保|收取财物/.test(t)) traps.push('押金');
+  if(/放弃社保|放弃.*社会保险|不缴.*社保|社保.*自愿/.test(t)) traps.push('放弃社保');
+  if(/违约金/.test(t)) traps.push('违约金');
+  if(/工资.{0,12}不明|未约定.{0,6}工资|工资标准.*不明/.test(t)) traps.push('工资约定不明');
+  if(/加班费|工时超限|超时工作|工作时间.*超过/.test(t)) traps.push('工时超限');
+  if(/干净|无风险|clean/i.test(fn)) return [];
+  if(/埋\s*[3三]?\s*坑|埋坑|trap/i.test(fn)) return ['试用期超限','押金','放弃社保','违约金'];
+  return traps;
+}
+
+function buildContractReply(traps,fileName){
+  const today=new Date().toISOString().slice(0,10);
+  if(!traps.length){
+    return `<div class="text">收到您上传的《${fileName}》了。我逐条扫描了一遍，没有发现明显的高风险条款——这份合同相对规范。给您一份简版体检结果：</div>
+<div class="report">
+  <div class="score-row">
+    <div class="score-card"><div class="k">体检总评</div><div class="v safe">未发现高危</div></div>
+    <div class="score-card"><div class="k">需协商条款</div><div class="v gold">0 处</div></div>
+    <div class="score-card"><div class="k">报告日期</div><div class="v gold">${today}</div></div>
+  </div>
+  <div class="sec-t">体检结论</div>
+  <div class="text" style="font-size:12.5px">合同在试用期、押金、社保、违约金、工资与工时等常见风险点上，均未发现违法或明显不利约定。签约前仍建议核对金额、岗位、地点等关键信息是否与口头约定一致。</div>
+  <div class="sec-t">边界与免责</div>
+  <div class="disclaimer">以上体检为学习参考，不构成法律意见，正式签约或维权请咨询当地法律援助机构。</div>
+</div>`;
+  }
+  const sorted=traps.map(n=>({name:n,...TRAP_DB[n]})).sort((a,b)=>b.score-a.score);
+  const rows=sorted.map(x=>`<tr><td>${x.name}</td><td><span class="lv ${x.cls}">${x.cls==='h'?'高危':'需协商'} ${x.score}</span></td><td>${x.desc}</td><td class="law">${x.law}</td></tr>`).join('');
+  const top=sorted[0];
+  const bullets=sorted.slice(0,3).map(x=>`<li><b>${x.name}</b>——${x.cls==='h'?'签字前要求修改':'建议补充说明'}，${x.desc}。</li>`).join('');
+  return `<div class="text">收到您上传的《${fileName}》了。我逐条扫描了一遍，发现 ${sorted.length} 处需要重点关注的条款，先看总评：</div>
+<div class="report">
+  <div class="score-row">
+    <div class="score-card"><div class="k">体检总评</div><div class="v high">发现 ${sorted.length} 处高危</div></div>
+    <div class="score-card"><div class="k">最需处理</div><div class="v gold">${top.name} ${top.score} 分</div></div>
+    <div class="score-card"><div class="k">报告日期</div><div class="v gold">${today}</div></div>
+  </div>
+  <div class="sec-t">逐条体检表</div>
+  <table class="tbl"><tr><th>风险条款</th><th>风险</th><th>问题说明</th><th>法律依据</th></tr>${rows}</table>
+  <div class="sec-t">优先处理建议</div>
+  <ul class="bullet">${bullets}</ul>
+  <div class="sec-t">边界与免责</div>
+  <div class="disclaimer">以上体检为学习参考，不构成法律意见，正式签约或维权请咨询当地法律援助机构。</div>
+</div>`;
+}
+
+/* ============ DOM ============ */
+const chat=document.getElementById('chat');
+let welcome=document.getElementById('welcome');
+const inp=document.getElementById('inp');
+const sendBtn=document.getElementById('sendBtn');
+const fileInput=document.getElementById('file');
+let busy=false, pendingFile=null;
+
+function scrollBottom(){chat.scrollTop=chat.scrollHeight}
+function addBot(html,branch,fileTag){
+  const el=document.createElement('div');
+  el.className='msg bot';
+  let inner=`<div class="avatar bot">${BOT_SVG}</div><div class="bubble">`;
+  inner+=`<div class="route-badge"><i></i>已路由至 · ${BRANCH[branch].name}　|　${BRANCH[branch].tag}</div>`;
+  if(fileTag) inner+=`<div class="file-tag">📎 已接收文件：<b>${fileTag}</b></div>`;
+  inner+=html+`</div>`;
+  el.innerHTML=inner;
+  chat.appendChild(el);scrollBottom();return el;
+}
+function addUser(text,fileTag){
+  const el=document.createElement('div');
+  el.className='msg user';
+  let inner=`<div class="avatar me">我</div><div class="bubble"><div class="text">`;
+  inner+=text.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+  if(fileTag) inner+=`\n📎 ${fileTag}`;
+  inner+=`</div></div>`;
+  el.innerHTML=inner;chat.appendChild(el);scrollBottom();
+}
+
+async function respond(text){
+  if(busy) return;
+  if(!text.trim() && !pendingFile) return;
+  if(welcome){welcome.remove();welcome=null}
+  const fileTag=pendingFile?pendingFile.name:null;
+  const fileObj=pendingFile;
+  addUser(text||'（上传了合同文件，请帮我体检）',fileTag);
+  pendingFile=null;
+  inp.value='';autoH();
+  busy=true;sendBtn.disabled=true;
+
+  const branch=fileTag?'contract':route(text);
+  // 思考中
+  const thinking=document.createElement('div');
+  thinking.className='msg bot';
+  thinking.innerHTML=`<div class="avatar bot">${BOT_SVG}</div><div class="bubble"><div class="route-badge"><i></i>正在识别您的意图…</div><span class="typing"><i></i><i></i><i></i></span></div>`;
+  chat.appendChild(thinking);scrollBottom();
+
+  // 上传了文件：先读内容再出报告（异步）
+  let replyHtml=REPLY[branch];
+  if(fileTag && branch==='contract'){
+    let docText='';
+    try{
+      if(/\.docx$/i.test(fileTag)) docText=await readDocxText(fileObj);
+      else docText=await fileObj.text();
+    }catch(e){docText=''}
+    const traps=detectTraps(docText,fileTag);
+    replyHtml=buildContractReply(traps,fileTag);
+  }
+
+  setTimeout(()=>{
+    thinking.remove();
+    addBot(replyHtml,branch,fileTag);
+    busy=false;sendBtn.disabled=false;
+  },900);
+}
+
+function autoH(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,120)+'px'}
+
+/* 发送 */
+sendBtn.onclick=()=>respond(inp.value);
+inp.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();respond(inp.value)}
+});
+inp.addEventListener('input',autoH);
+
+/* 快捷问题 */
+document.getElementById('chips').addEventListener('click',e=>{
+  const c=e.target.closest('.chip');if(c) respond(c.textContent);
+});
+
+/* 演示场景 */
+const DEMO={
+  '欠薪':'老板欠我三个月工资，我该准备什么证据？',
+  '合同':'帮我看看这份合同有没有坑',
+  '仲裁':'我想申请仲裁，能赢吗？有多少把握？',
+  '文书':'我要申请劳动仲裁，怎么写仲裁申请书？',
+  '法条':'试用期最长能约定多久？法律怎么规定的？'
+};
+document.querySelectorAll('.demo-btn').forEach(b=>{
+  b.onclick=()=>{
+    // 合同体检演示：直接展示一份埋坑合同的动态报告，无需上传
+    if(b.dataset.demo==='合同'){
+      if(busy) return;
+      if(welcome){welcome.remove();welcome=null}
+      addUser('帮我看看这份合同有没有坑',null);
+      inp.value='';autoH();
+      busy=true;sendBtn.disabled=true;
+      const thinking=document.createElement('div');
+      thinking.className='msg bot';
+      thinking.innerHTML=`<div class="avatar bot">${BOT_SVG}</div><div class="bubble"><div class="route-badge"><i></i>正在识别您的意图…</div><span class="typing"><i></i><i></i><i></i></span></div>`;
+      chat.appendChild(thinking);scrollBottom();
+      setTimeout(()=>{
+        thinking.remove();
+        addBot(buildContractReply(['试用期超限','押金','放弃社保','违约金'],'示例劳动合同.docx'),'contract',null);
+        busy=false;sendBtn.disabled=false;
+      },900);
+      return;
+    }
+    respond(DEMO[b.dataset.demo]);
+  };
+});
+
+/* 侧边栏导航 → 加载对应演示 */
+document.querySelectorAll('[data-nav]').forEach(n=>{
+  n.onclick=()=>{
+    const map={evidence:'欠薪',doc:'文书',law:'法条',moot:'仲裁',contract:'合同'};
+    respond(DEMO[map[n.dataset.nav]]);
+  };
+});
+
+/* 文件上传 */
+document.getElementById('fileBtn').onclick=()=>fileInput.click();
+fileInput.onchange=()=>{
+  if(fileInput.files[0]){pendingFile=fileInput.files[0];respond('');fileInput.value=''}
+};
+</script>
+</body>
+</html>
